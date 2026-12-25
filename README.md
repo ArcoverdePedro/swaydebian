@@ -2,8 +2,9 @@
 
 Configuracao Gruvbox leve do **Sway + Waybar + Wofi**, pensada para desktops,
 notebooks, maquinas antigas e computadores com diferentes monitores.
-A instalacao basica usa **somente repositorios oficiais do Debian**:
-sem Emacs, Docker, Node.js, Flatpak, instaladores remotos ou reboot automatico.
+Os pacotes vem dos repositorios oficiais do Debian, exceto o **VS Code**
+(repositorio da Microsoft) e o **Claude Code** (instalador oficial da Anthropic).
+Nada e reiniciado automaticamente.
 
 ## Instalacao
 
@@ -13,8 +14,9 @@ compativel com Wayland e um usuario com acesso ao `sudo`:
 ```bash
 git clone https://github.com/ArcoverdePedro/swaydebian.git
 cd swaydebian
-chmod +x install.sh
-./install.sh
+./install.sh        # instala tudo; a unica pergunta e o teclado, no inicio
+# reinicie, entre na sessao e rode:
+./post-install.sh   # Git e login no GitHub
 ```
 
 A instalacao fornece compositor, terminal Foot, menu Wofi, Waybar, navegador
@@ -23,6 +25,14 @@ notificacoes, capturas de tela, fontes comuns e a tela de login **LightDM**,
 habilitada para o proximo boot. Se ja houver outro gerenciador de login (GDM,
 SDDM...), ele e mantido. Nada e reiniciado automaticamente. Na tela de login,
 use a sessao **Sway (swaydebian)**; em um TTY, execute `swaydebian-session`.
+
+Programas para abrir arquivos pelo PCManFM: **Ristretto** (imagens), **Atril**
+(PDF), **mpv** (video e audio) e **Xarchiver** (compactados). Para trocar o padrao
+de um tipo, use "Abrir com" no PCManFM. Pendrives e lixeira funcionam nele.
+
+O sistema fica sempre em ingles (`en_US.UTF-8`). Atualizacoes do Debian estavel,
+inclusive de seguranca, sao instaladas sozinhas, sem reiniciar o computador.
+Impressoras: `system-config-printer`. Bluetooth: icone na barra.
 
 Para nao instalar a tela de login, use `./install.sh --no-login`. Para instalar
 somente ela, use `./scripts/setup-login.sh`.
@@ -41,14 +51,16 @@ sempre e preservado. **Nunca execute os scripts com `sudo ./install.sh`.**
 ## Estrutura
 
 ```text
-install.sh                     Instalacao basica e backup
+install.sh                     Instalacao completa e backup
+post-install.sh                Git e login no GitHub (depois da instalacao)
 debian_coisas.sh              Alias de compatibilidade
+scripts/setup-system.sh       Idioma, atualizacoes, impressao e programas padrao
 scripts/setup-login.sh        LightDM e sessao Sway (chamado pelo install.sh)
 scripts/setup-gpu.sh          Ajuste de NVIDIA antiga (chamado pelo install.sh)
 scripts/diagnostico.sh        Pistas de travamentos nos logs (somente leitura)
 session/                      Sessao, tela de login e ajustes do nouveau
-scripts/install-dev.sh        Ferramentas para programar e VS Code (opcional)
-scripts/post-install.sh       Git e login no GitHub (depois da instalacao)
+scripts/install-dev.sh        Ferramentas, VS Code e Claude Code (chamado pelo install.sh)
+session/mimeapps.list         Programas padrao por tipo de arquivo
 sway/config                   Configuracao principal: inclui os modulos
 sway/config.d/
   10-aparencia.conf           Tema, bordas, gaps e wallpaper
@@ -67,7 +79,8 @@ fastfetch/                    Modelo opcional do Fastfetch
 
 ## Configuracao por computador
 
-A deteccao de monitores, resolucao e teclado fica com o Debian/Sway.
+A deteccao de monitores e resolucao fica com o Sway; o teclado e perguntado na
+instalacao e gravado no `local.conf`.
 Para alterar preferencia de teclado, escala ou posicao dos monitores, **edite
 apenas** `~/.config/sway/local.conf`, carregado apos os modulos:
 
@@ -104,21 +117,18 @@ o arquivo local.
 | Super+R | Redimensionar |
 | Super+Shift+C | Recarregar configuracao |
 | Super+Shift+E | Sair da sessao |
-| Print / Shift+Print | Capturar tela / area para clipboard |
+| Ctrl+Alt+Del | Bloquear a tela |
+| Print / Shift+Print | Capturar tela / area: salva em `Pictures/Screenshots` e copia |
 | Teclas de volume e brilho | Ajustes quando o hardware oferece suporte |
 
 O modulo de bateria so exibe informacoes quando a maquina possui bateria;
 os atalhos de brilho sao inofensivos em equipamentos sem backlight.
 O volume e limitado a 100% para evitar amplificacao excessiva.
 
-## Pacotes adicionais de desenvolvimento
+## Ferramentas de desenvolvimento
 
-```bash
-./scripts/install-dev.sh
-```
-
-Instala ferramentas dos repositorios Debian, adiciona o repositorio oficial da
-Microsoft e instala o VS Code (`code`), sem alterar o Sway. Os modelos de
+O `install.sh` chama `scripts/install-dev.sh`, que instala ferramentas dos repositorios Debian, adiciona o repositorio oficial da
+Microsoft e instala o VS Code (`code`) e o Claude Code (`claude`). Os modelos de
 `User/` vao para `~/.config/Code/User` sem sobrescrever arquivos existentes.
 Chrome, Docker e outras ferramentas pesadas ficam
 por conta do usuario.
@@ -126,13 +136,16 @@ por conta do usuario.
 ## Pos-instalacao: Git e GitHub
 
 ```bash
-./scripts/post-install.sh
+./post-install.sh
 ```
 
 Rode quando tiver acesso ao GitHub. Pede nome/e-mail do Git (se ainda nao
 configurados) e faz `gh auth login`: sem navegador na maquina, escolha colar
 um token (crie em github.com/settings/tokens) ou o login por codigo, abrindo a
 URL em outro aparelho.
+
+As extensoes do VS Code vem da sua conta: no icone de conta, escolha
+**Backup and Sync Settings** e entre com o GitHub.
 
 ## Travamentos com placas NVIDIA (nouveau)
 
@@ -169,5 +182,5 @@ journalctl --user -b -p warning   # diagnosticar servicos de usuario
 de dotfiles garante Sway em *todo* hardware. Intel/AMD com drivers Mesa
 normalmente sao o caminho mais simples; placas NVIDIA com driver proprietario
 podem exigir configuracao especifica ou apresentar incompatibilidade com
-wlroots/Sway. Instalar os arquivos **nao instala firmware/drivers de GPU ou
-Wi-Fi**. Consulte o manual do Debian antes de alterar drivers.
+wlroots/Sway. A instalacao inclui firmware comum de Wi-Fi/Bluetooth, mas **nao
+instala drivers de GPU**. Consulte o manual do Debian antes de alterar drivers.

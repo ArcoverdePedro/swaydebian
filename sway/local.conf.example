@@ -14,5 +14,3 @@
 # Exemplo de monitor externo:
 # output HDMI-A-1 resolution 1920x1080 position 1920 0
 
-# Exemplo de Bluetooth (instale blueman, caso necessario):
-# exec blueman-applet

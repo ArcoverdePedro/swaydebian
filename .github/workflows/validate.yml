@@ -11,7 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validar shell e JSON
         run: |
-          bash -n install.sh debian_coisas.sh scripts/install-dev.sh scripts/post-install.sh scripts/setup-login.sh scripts/setup-gpu.sh scripts/diagnostico.sh
+          bash -n install.sh debian_coisas.sh scripts/install-dev.sh post-install.sh scripts/setup-system.sh scripts/setup-login.sh scripts/setup-gpu.sh scripts/diagnostico.sh
+          sh -n sway/captura.sh
           sh -n session/swaydebian-session
           sh -n session/nouveau-profile.sh
           python3 -m json.tool waybar/config >/dev/null
@@ -27,3 +28,43 @@ jobs:
           XDG_RUNTIME_DIR="$RUNNER_TEMP/sway-runtime" \
           WLR_BACKENDS=headless WLR_RENDERER=pixman \
           WLR_LIBINPUT_NO_DEVICES=1 sway -C -c "$PWD/sway/config"
+
+  install:
+    # Instalacao completa, de verdade, nas duas versoes suportadas.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        debian: [bookworm, trixie]
+    container: debian:${{ matrix.debian }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar duas vezes
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq sudo systemd >/dev/null
+          useradd -m -s /bin/bash teste
+          echo 'teste ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/teste
+          cp -r . /home/teste/swaydebian
+          chown -R teste: /home/teste/swaydebian
+          # Simula os arquivos vazios deixados por um desligamento abrupto.
+          touch /etc/apt/sources.list.d/vscode.sources
+          export DEBIAN_FRONTEND=noninteractive
+          su teste -c 'cd ~/swaydebian && ./install.sh </dev/null'
+          su teste -c 'cd ~/swaydebian && ./install.sh </dev/null'
+      - name: Conferir resultado
+        run: |
+          su - teste -c '
+            set -ex
+            dpkg -s code cups blueman ristretto atril mpv xarchiver >/dev/null
+            ~/.local/bin/claude --version
+            grep LANG=en_US.UTF-8 /etc/default/locale
+            id -nG | grep -w lpadmin
+            test "$(xdg-user-dir PICTURES)" = "$HOME/Pictures"
+            test "$(apt-config shell v APT::Periodic::Unattended-Upgrade)" = "v='"'1'"'"
+            while IFS="=" read -r type app; do
+              case "$type" in ""|"["*) continue ;; esac
+              test -e "/usr/share/applications/$app"
+              test "$(XDG_CURRENT_DESKTOP=sway xdg-mime query default "$type")" = "$app"
+            done < /etc/xdg/mimeapps.list
+          '

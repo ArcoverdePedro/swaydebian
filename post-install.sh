@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Pos-instalacao: configura Git e login no GitHub. Rode depois do install-dev.sh.
+# Pos-instalacao unica: Git e login no GitHub. Rode depois do install.sh.
 set -Eeuo pipefail
 
 if (( EUID == 0 )); then
     echo "Execute com seu usuario normal." >&2
     exit 1
 fi
-command -v gh >/dev/null 2>&1 || { echo "gh nao encontrado: rode ./scripts/install-dev.sh antes." >&2; exit 1; }
+command -v gh >/dev/null 2>&1 || { echo "gh nao encontrado: rode ./install.sh antes." >&2; exit 1; }
 [[ -t 0 ]] || { echo "Rode em um terminal interativo." >&2; exit 1; }
 
 if [[ -z "$(git config --global user.name || true)" ]]; then
@@ -25,3 +25,8 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 gh auth setup-git
 gh auth status
+
+echo
+echo "Falta so entrar nas contas dos programas:"
+echo "  VS Code:     icone de conta > Backup and Sync Settings > GitHub (traz as extensoes)"
+echo "  Claude Code: execute 'claude' no terminal"
