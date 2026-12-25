@@ -18,6 +18,7 @@ jobs:
           python3 -m json.tool waybar/config >/dev/null
           python3 -m json.tool User/settings.json >/dev/null
           python3 -m json.tool User/keybindings.json >/dev/null
+          python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' session/greetd/*.toml
       - name: Validar Sway
         run: |
           sudo apt-get update -qq
@@ -68,3 +69,16 @@ jobs:
               test "$(XDG_CURRENT_DESKTOP=sway xdg-mime query default "$type")" = "$app"
             done < /etc/xdg/mimeapps.list
           '
+      - name: Conferir tela de login
+        run: |
+          set -ex
+          test "$(systemctl is-enabled greetd)" = enabled
+          if [ "${{ matrix.debian }}" = bookworm ]; then
+            cmp session/greetd/config-texto.toml /etc/greetd/config.toml
+          else
+            cmp session/greetd/config.toml /etc/greetd/config.toml
+            cmp session/greetd/sway-config /etc/greetd/swaydebian/sway-config
+            cmp session/greetd/wlgreet.toml /etc/greetd/swaydebian/wlgreet.toml
+          fi
+          # A segunda instalacao nao pode criar outra copia.
+          test "$(ls /var/backups/swaydebian | wc -l)" = 1

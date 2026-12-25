@@ -1,0 +1,11 @@
+# swaydebian: greetd com tela de login grafica (Sway isolado + wlgreet).
+# Instalado em /etc/greetd/config.toml por scripts/setup-login.sh.
+[terminal]
+vt = 7
+
+# Usa o mesmo iniciador da sessao, que protege placas com nouveau, mas com uma
+# configuracao propria do Sway. As mensagens vao para o journal:
+#   journalctl -b -t swaydebian-greeter
+[default_session]
+command = "systemd-cat --identifier=swaydebian-greeter /usr/local/bin/swaydebian-session --config /etc/greetd/swaydebian/sway-config"
+user = "_greetd"

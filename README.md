@@ -21,10 +21,11 @@ cd swaydebian
 
 A instalacao fornece compositor, terminal Foot, menu Wofi, Waybar, navegador
 Firefox ESR, gerenciador PCManFM, PipeWire, applet de rede, bloqueio de tela,
-notificacoes, capturas de tela, fontes comuns e a tela de login **LightDM**,
-habilitada para o proximo boot. Se ja houver outro gerenciador de login (GDM,
-SDDM...), ele e mantido. Nada e reiniciado automaticamente. Na tela de login,
-use a sessao **Sway (swaydebian)**; em um TTY, execute `swaydebian-session`.
+notificacoes, capturas de tela, fontes comuns e a tela de login **greetd +
+wlgreet**, habilitada para o proximo boot. Se ja houver outro gerenciador de
+login (GDM, SDDM...), ele e mantido: escolha nele a sessao **Sway
+(swaydebian)**. Em um TTY, execute `swaydebian-session`.
+Detalhes em [Tela de login](#tela-de-login).
 
 Programas para abrir arquivos pelo PCManFM: **Ristretto** (imagens), **Atril**
 (PDF), **mpv** (video e audio) e **Xarchiver** (compactados). Para trocar o padrao
@@ -55,10 +56,15 @@ install.sh                     Instalacao completa e backup
 post-install.sh                Git e login no GitHub (depois da instalacao)
 debian_coisas.sh              Alias de compatibilidade
 scripts/setup-system.sh       Idioma, atualizacoes, impressao e programas padrao
-scripts/setup-login.sh        LightDM e sessao Sway (chamado pelo install.sh)
+scripts/setup-login.sh        greetd, wlgreet e sessao Sway (chamado pelo install.sh)
 scripts/setup-gpu.sh          Ajuste de NVIDIA antiga (chamado pelo install.sh)
 scripts/diagnostico.sh        Pistas de travamentos nos logs (somente leitura)
-session/                      Sessao, tela de login e ajustes do nouveau
+session/                      Sessao Sway e ajustes do nouveau
+session/greetd/
+  config.toml                 greetd: abre o Sway da tela de login
+  config-texto.toml           greetd com login em texto (Debian 12)
+  sway-config                 Sway isolado, so para o wlgreet
+  wlgreet.toml                Cores e sessao aberta pelo login
 scripts/install-dev.sh        Ferramentas, VS Code e Claude Code (chamado pelo install.sh)
 session/mimeapps.list         Programas padrao por tipo de arquivo
 sway/config                   Configuracao principal: inclui os modulos
@@ -167,7 +173,104 @@ reativar a aceleracao nela, use `export SWAYDEBIAN_ACCEL=1` em `~/.profile`.
 - Instalar sem o ajuste: `./install.sh --no-gpu`.
 - Desfazer em uma placa antiga: `./scripts/setup-gpu.sh --revert`.
 - Se ainda travar: `./scripts/diagnostico.sh` logo depois de reiniciar.
-- Voltar ao login por TTY: `sudo systemctl disable lightdm`.
+- Voltar ao login por TTY: `sudo systemctl disable greetd`.
+
+## Tela de login
+
+```text
+systemd
+└── greetd (root; autentica pelo PAM)
+    ├── antes do login, como usuario _greetd:
+    │   └── swaydebian-session → Sway isolado → wlgreet
+    └── depois do login, como o seu usuario:
+        └── swaydebian-session → Sway com a sua configuracao
+```
+
+- O **greetd** abre a tela de login no TTY 7, confere a senha pelo PAM
+  (`/etc/pam.d/greetd`, do pacote) e abre a sessao. Ao sair dela, o login volta.
+- O **wlgreet** so desenha a tela e repassa usuario e senha ao greetd. Digite o
+  usuario, Enter, a senha, Enter.
+- O Sway do login usa `/etc/greetd/swaydebian/sway-config`: sem barra, menu,
+  terminal, XWayland ou arquivos do usuario. Roda como `_greetd`, conta sem
+  senha criada pelo pacote. O acesso a video e teclado vem do systemd-logind;
+  nao e preciso por a conta em nenhum grupo.
+- Dependencias: `greetd` e `wlgreet`, ambos do Debian.
+
+| Tecla | Na tela de login |
+|---|---|
+| Ctrl+U | Recomecar pelo usuario |
+| Esc | Reabrir o wlgreet (necessario ao voltar de um TTY) |
+| Super+Shift+E | Desligar ou reiniciar (clique com o mouse) |
+| Ctrl+Alt+F2 | Ir para um TTY. Ctrl+Alt+F7 volta: **tecle Esc** antes de digitar |
+
+**Debian 12:** o pacote `wlgreet` so existe a partir do Debian 13. No 12, o
+greetd pede usuario e senha em texto e abre a mesma sessao. Depois de atualizar
+para o 13, rode `./scripts/setup-login.sh` de novo para ter a tela grafica.
+
+**Quem usava o LightDM deste projeto:** no Debian 13, o instalador o desabilita e
+ativa o greetd; no 12, ele e mantido. O pacote continua instalado, mas retido
+(`apt-mark hold`), pois ao ser atualizado voltaria a ser o login padrao. O
+`config.toml` anterior do greetd vai para `/var/backups/swaydebian/`.
+Para voltar a ele:
+
+```bash
+sudo systemctl disable greetd
+sudo apt-mark unhold lightdm
+sudo systemctl enable lightdm   # vale no proximo boot
+```
+
+Com tudo funcionando, remova-o se quiser:
+`sudo apt-mark unhold lightdm && sudo apt purge lightdm lightdm-gtk-greeter`.
+
+### Cores e teclado
+
+As cores sao as de `swaylock/config`. Edite `session/greetd/wlgreet.toml` (caixa e
+textos) e a linha `output * bg` de `session/greetd/sway-config` (fundo), depois rode
+`./scripts/setup-login.sh`. No `wlgreet.toml`, cada cor e o hexadecimal dividido por
+255: `4a90d9` vira `0.29`, `0.565`, `0.851`.
+
+| Secao | Uso |
+|---|---|
+| `[background]` / `[border]` | Interior e contorno da caixa |
+| `[headline]` | A palavra "Login" |
+| `[prompt]` / `[promptErr]` | Perguntas e texto digitado / avisos |
+
+O teclado e copiado do seu `~/.config/sway/local.conf` (ou do Debian). Se muda-lo
+depois, rode `./scripts/setup-login.sh` de novo.
+
+O wlgreet nao permite trocar fonte, textos, tamanho da caixa (1024x128) nem
+espessura da borda, e nao tem imagem de fundo, lista de usuarios, escolha de
+sessao ou relogio. `scale = 2` aumenta a nitidez em telas HiDPI, mas reduz a caixa.
+
+**Senha errada:** o wlgreet fecha sem mostrar mensagem e a tela volta a pedir o
+usuario em alguns segundos.
+
+**Senha comecada por `!`:** o wlgreet a trata como um comando e **mostra o texto na
+tela**. Troque a senha com `passwd` ou entre por um TTY.
+
+### Testar
+
+```bash
+sway -C -c /etc/greetd/swaydebian/sway-config  # sintaxe (Debian 13)
+systemctl is-enabled greetd                    # deve responder "enabled"
+systemctl status greetd                        # depois de reiniciar
+journalctl -b -u greetd                        # autenticacao e servico
+journalctl -b -t swaydebian-greeter            # Sway e wlgreet do login
+```
+
+### Se a tela de login falhar
+
+1. Pressione **Ctrl+Alt+F2** e entre com usuario e senha no terminal.
+2. Veja o motivo com os comandos `journalctl` acima.
+3. Para trabalhar enquanto isso, abra o desktop dali mesmo: `swaydebian-session`.
+   Se ele tambem falhar, o erro aparece no proprio terminal.
+4. Depois de cinco falhas seguidas, o systemd para de tentar. Corrigido o
+   problema: `sudo systemctl reset-failed greetd && sudo systemctl restart greetd`.
+5. Para usar so o TTY a partir do proximo boot: `sudo systemctl disable greetd`.
+   Para reativar: `sudo systemctl enable greetd`.
+
+Se nem o TTY abrir, edite a entrada do Debian no menu do GRUB (tecla `e`),
+acrescente `systemd.unit=multi-user.target` ao fim da linha `linux` e pressione F10.
 
 ## Verificacao e diagnostico
 
@@ -182,5 +285,5 @@ journalctl --user -b -p warning   # diagnosticar servicos de usuario
 de dotfiles garante Sway em *todo* hardware. Intel/AMD com drivers Mesa
 normalmente sao o caminho mais simples; placas NVIDIA com driver proprietario
 podem exigir configuracao especifica ou apresentar incompatibilidade com
-wlroots/Sway. A instalacao inclui firmware comum de Wi-Fi/Bluetooth, mas **nao
+wlroots/Sway; com esse driver em uso, a tela de login nao e trocada. A instalacao inclui firmware comum de Wi-Fi/Bluetooth, mas **nao
 instala drivers de GPU**. Consulte o manual do Debian antes de alterar drivers.

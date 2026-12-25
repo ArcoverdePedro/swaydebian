@@ -1,0 +1,9 @@
+# swaydebian: greetd com login em texto (agreety, parte do pacote greetd).
+# Usado so onde nao existe o pacote wlgreet (Debian 12).
+# Instalado em /etc/greetd/config.toml por scripts/setup-login.sh.
+[terminal]
+vt = 7
+
+[default_session]
+command = "/usr/sbin/agreety --cmd /usr/local/bin/swaydebian-session"
+user = "_greetd"

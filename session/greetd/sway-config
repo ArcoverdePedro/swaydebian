@@ -1,0 +1,29 @@
+# swaydebian: Sway da tela de login. So hospeda o wlgreet; nao carrega nada da
+# configuracao do usuario e nao tem atalho para terminal, menu ou programas.
+# Instalado em /etc/greetd/swaydebian por scripts/setup-login.sh.
+
+# Layout do teclado, gerado na instalacao. Sem ele, a senha sairia trocada.
+include /etc/greetd/swaydebian/teclado.conf
+
+xwayland disable
+output * bg #16253a solid_color
+
+# Ctrl+C fecharia o wlgreet; repetido, o systemd desistiria do greetd.
+bindsym Ctrl+c nop
+bindsym Ctrl+Mod1+c nop
+bindsym Ctrl+Mod4+c nop
+
+# O wlgreet deixa de receber o teclado depois de uma ida a um TTY
+# (Ctrl+Alt+F2). Esc o reabre.
+bindsym Escape exec pkill -x wlgreet
+
+# Desligar ou reiniciar sem entrar (Super+Shift+E), com confirmacao pelo mouse.
+bindsym Mod4+Shift+e exec swaynag --background 0e1727 --text ffffff \
+    --border 4a90d9 --border-bottom 4a90d9 --button-background 16253a \
+    -m 'Encerrar o computador?' -s 'Cancelar' \
+    -B 'Desligar' 'systemctl poweroff' -B 'Reiniciar' 'systemctl reboot'
+
+# Saida 0: autenticado; o Sway sai e o greetd abre a sessao. Saida 255: senha
+# errada ou outro erro do greetd; o Sway sai e o greetd recomeca do zero. Outras
+# falhas (Esc, nenhum teclado conectado): so abre o wlgreet de novo.
+exec "while :; do /usr/sbin/wlgreet --config /etc/greetd/swaydebian/wlgreet.toml; case $? in 0|255) break;; esac; sleep 1; swaymsg -t get_version >/dev/null || exit; done; swaymsg exit"
