@@ -56,6 +56,7 @@ sway/config.d/
   30-atalhos.conf             Atalhos, volume, brilho e screenshots
   40-sessao.conf              Waybar, rede, polkit, notificacoes e bloqueio
 sway/local.conf.example       Exemplo de ajustes especificos da maquina
+swaylock/                     Aparencia da tela de bloqueio (cores e imagem)
 waybar/                       Barra de status
 wofi/                         Menu de aplicativos
 gtk-3.0/                      Tema GTK

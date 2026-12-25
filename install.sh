@@ -68,7 +68,7 @@ fi
 backup_dir="$HOME/.local/share/swaydebian/backups/$(date +%Y%m%d-%H%M%S)-$$"
 mkdir -p "$CONFIG_HOME"
 
-for name in sway waybar wofi gtk-3.0; do
+for name in sway swaylock waybar wofi gtk-3.0; do
     src="$ROOT/$name"
     dst="$CONFIG_HOME/$name"
     [[ -d "$src" ]] || { echo "Diretorio ausente: $src" >&2; exit 1; }
