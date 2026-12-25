@@ -40,7 +40,8 @@ sempre e preservado. **Nunca execute os scripts com `sudo ./install.sh`.**
 ```text
 install.sh                     Instalacao basica e backup
 debian_coisas.sh              Alias de compatibilidade
-scripts/install-dev.sh        Ferramentas para programar (opcional)
+scripts/install-dev.sh        Ferramentas para programar e VS Code (opcional)
+scripts/post-install.sh       Git e login no GitHub (depois da instalacao)
 sway/config                   Configuracao principal: inclui os modulos
 sway/config.d/
   10-aparencia.conf           Tema, bordas, gaps e wallpaper
@@ -52,7 +53,7 @@ waybar/                       Barra de status
 wofi/                         Menu de aplicativos
 gtk-3.0/                      Tema GTK
 wallpaper/wallpaper.png       Fundo de tela
-User/                         Modelos opcionais para VSCodium
+User/                         Modelos opcionais para o VS Code
 fastfetch/                    Modelo opcional do Fastfetch
 ```
 
@@ -108,10 +109,22 @@ O volume e limitado a 100% para evitar amplificacao excessiva.
 ./scripts/install-dev.sh
 ```
 
-Instala ferramentas disponiveis nos repositorios Debian, sem alterar o Sway.
-Modelos de VSCodium sao copiados **somente se o VSCodium ja existir** e nao
-sobrescrevem configuracoes existentes. Chrome, Docker, repositorios terceiros
-e outras ferramentas pesadas ficam por conta do usuario.
+Instala ferramentas dos repositorios Debian, adiciona o repositorio oficial da
+Microsoft e instala o VS Code (`code`), sem alterar o Sway. Os modelos de
+`User/` vao para `~/.config/Code/User` sem sobrescrever arquivos existentes.
+Chrome, Docker e outras ferramentas pesadas ficam
+por conta do usuario.
+
+## Pos-instalacao: Git e GitHub
+
+```bash
+./scripts/post-install.sh
+```
+
+Rode quando tiver acesso ao GitHub. Pede nome/e-mail do Git (se ainda nao
+configurados) e faz `gh auth login`: sem navegador na maquina, escolha colar
+um token (crie em github.com/settings/tokens) ou o login por codigo, abrindo a
+URL em outro aparelho.
 
 ## Verificacao e diagnostico
 

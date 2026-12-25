@@ -16,20 +16,36 @@ fi
 [[ "${ID:-}" == debian ]] || { echo "Suportado apenas no Debian." >&2; exit 1; }
 
 sudo apt-get update
-packages=(git curl wget build-essential python3 python3-pip pipx nodejs npm btop tree jq)
+packages=(git gh curl wget gpg apt-transport-https build-essential python3 python3-pip pipx nodejs npm btop tree jq)
 # fastfetch existe no Debian 13, mas nao no Debian 12 oficial.
 if apt-cache show fastfetch >/dev/null 2>&1; then
     packages+=(fastfetch)
 fi
 sudo apt-get install -y --no-install-recommends "${packages[@]}"
 
-# Configuracoes do VSCodium apenas quando ele ja estiver instalado.
-if command -v codium >/dev/null 2>&1; then
-    mkdir -p "$HOME/.config/VSCodium/User"
-    for file in settings.json keybindings.json; do
-        if [[ ! -e "$HOME/.config/VSCodium/User/$file" ]]; then
-            cp -- "$ROOT/User/$file" "$HOME/.config/VSCodium/User/$file"
-        fi
-    done
+# Repositorio oficial da Microsoft para o VS Code (instrucoes de code.visualstudio.com).
+if [[ ! -e /etc/apt/sources.list.d/vscode.sources ]]; then
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor \
+        | sudo install -D -o root -g root -m 644 /dev/stdin /usr/share/keyrings/microsoft.gpg
+    sudo tee /etc/apt/sources.list.d/vscode.sources >/dev/null <<'SRC'
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64,arm64,armhf
+Signed-By: /usr/share/keyrings/microsoft.gpg
+SRC
+    sudo apt-get update
 fi
-echo "Ferramentas opcionais instaladas. VSCodium e outros apps podem ser instalados separadamente."
+sudo apt-get install -y code
+
+# Modelos de configuracao, sem sobrescrever os existentes.
+mkdir -p "$HOME/.config/Code/User"
+for file in settings.json keybindings.json; do
+    if [[ ! -e "$HOME/.config/Code/User/$file" ]]; then
+        cp -- "$ROOT/User/$file" "$HOME/.config/Code/User/$file"
+    fi
+done
+
+echo "Ferramentas de desenvolvimento e VS Code instalados."
+echo "Depois, com acesso ao GitHub, rode: ./scripts/post-install.sh"
