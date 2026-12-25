@@ -6,14 +6,16 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_HOME="$HOME/.config"
 ONLY_CONFIG=0
 SETUP_LOGIN=1
+SETUP_GPU=1
 
 usage() {
     cat <<'HELP'
-Uso: ./install.sh [--config-only] [--no-login] [--help]
+Uso: ./install.sh [--config-only] [--no-login] [--no-gpu] [--help]
 
   (padrao)       Instala pacotes do Debian e configuracoes do Sway
   --config-only  Aplica somente os arquivos de configuracao do usuario
   --no-login     Nao instala a tela de login (LightDM)
+  --no-gpu       Nao ajusta placas NVIDIA antigas (nouveau)
   --help         Mostra esta ajuda
 
 Execute como usuario comum (com sudo), nunca como root.
@@ -24,6 +26,7 @@ for arg in "$@"; do
     case "$arg" in
         --config-only) ONLY_CONFIG=1 ;;
         --no-login) SETUP_LOGIN=0 ;;
+        --no-gpu) SETUP_GPU=0 ;;
         -h|--help) usage; exit 0 ;;
         *) printf 'Opcao desconhecida: %s\n' "$arg" >&2; usage >&2; exit 2 ;;
     esac
@@ -100,6 +103,10 @@ if command -v sway >/dev/null 2>&1; then
     rmdir "$runtime_dir" 2>/dev/null || true
 fi
 
+if (( ONLY_CONFIG == 0 && SETUP_GPU == 1 )); then
+    "$ROOT/scripts/setup-gpu.sh"
+fi
+
 if (( ONLY_CONFIG == 0 && SETUP_LOGIN == 1 )); then
     "$ROOT/scripts/setup-login.sh"
 fi
@@ -114,4 +121,4 @@ if (( ONLY_CONFIG == 0 && SETUP_LOGIN == 1 )); then
 else
     echo "Entre na sessao Sway pelo gerenciador de login ou, em um TTY: sway"
 fi
-echo "Nao houve reinicializacao automatica nem alteracao de drivers."
+echo "Nao houve reinicializacao automatica nem instalacao de drivers."

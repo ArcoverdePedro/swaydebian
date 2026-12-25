@@ -44,6 +44,7 @@ sempre e preservado. **Nunca execute os scripts com `sudo ./install.sh`.**
 install.sh                     Instalacao basica e backup
 debian_coisas.sh              Alias de compatibilidade
 scripts/setup-login.sh        LightDM e sessao Sway (chamado pelo install.sh)
+scripts/setup-gpu.sh          Ajuste de NVIDIA antiga (chamado pelo install.sh)
 scripts/diagnostico.sh        Pistas de travamentos nos logs (somente leitura)
 session/                      Sessao, tela de login e ajustes do nouveau
 scripts/install-dev.sh        Ferramentas para programar e VS Code (opcional)
@@ -135,12 +136,22 @@ URL em outro aparelho.
 ## Travamentos com placas NVIDIA (nouveau)
 
 O driver livre `nouveau` pode congelar o computador inteiro quando usa
-aceleracao 3D, principalmente em placas antigas. Quando ele e detectado, a
-sessao `swaydebian` desenha pela CPU (`WLR_RENDERER=pixman` e
-`LIBGL_ALWAYS_SOFTWARE=1`), e a tela de login tambem dispensa a aceleracao.
-Outras placas nao sao afetadas. O custo e mais uso de CPU em videos e jogos.
+aceleracao 3D, principalmente em placas antigas. O `install.sh` verifica a
+placa e, se for uma NVIDIA **anterior a geracao Maxwell** (ate a maioria das
+GeForce 600/700), que nao tem driver proprietario atual no Debian 12/13:
 
-- Reativar a aceleracao: `export SWAYDEBIAN_ACCEL=1` em `~/.profile`.
+- desliga a aceleracao 3D do driver (`nouveau noaccel=1`);
+- faz o Sway e os aplicativos desenharem pela CPU (`WLR_RENDERER=pixman` e
+  `LIBGL_ALWAYS_SOFTWARE=1`), inclusive ao abrir o Sway por um TTY.
+
+O custo e mais uso de CPU em videos e jogos. Outras placas, ou uma NVIDIA
+antiga ja usando driver proprietario, nao recebem esse ajuste. Em uma NVIDIA
+mais nova com `nouveau`, so a sessao `swaydebian` desenha pela CPU; para
+reativar a aceleracao nela, use `export SWAYDEBIAN_ACCEL=1` em `~/.profile`.
+
+- Ver a deteccao, sem alterar nada: `./scripts/setup-gpu.sh --check`.
+- Instalar sem o ajuste: `./install.sh --no-gpu`.
+- Desfazer em uma placa antiga: `./scripts/setup-gpu.sh --revert`.
 - Se ainda travar: `./scripts/diagnostico.sh` logo depois de reiniciar.
 - Voltar ao login por TTY: `sudo systemctl disable lightdm`.
 
