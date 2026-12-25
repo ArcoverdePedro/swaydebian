@@ -1,0 +1,27 @@
+#!/bin/sh
+# Inicia o Sway pelo gerenciador de login (ou por um TTY: swaydebian-session).
+# Instalado em /usr/local/bin por scripts/setup-login.sh.
+
+# O gerenciador de login nao le o perfil do usuario; o PATH vem daqui.
+# shellcheck disable=SC1091
+[ -r /etc/profile ] && . /etc/profile
+# shellcheck disable=SC1091
+[ -r "$HOME/.profile" ] && . "$HOME/.profile"
+
+# O driver nouveau pode travar a maquina inteira com aceleracao 3D.
+# Nele, o Sway e os aplicativos passam a desenhar pela CPU.
+# Para manter a aceleracao: export SWAYDEBIAN_ACCEL=1 em ~/.profile.
+if [ "${SWAYDEBIAN_ACCEL:-0}" != 1 ]; then
+    for driver in /sys/class/drm/card[0-9]*/device/driver; do
+        [ -e "$driver" ] || continue
+        if [ "$(basename "$(readlink -f "$driver")")" = nouveau ]; then
+            export WLR_RENDERER="${WLR_RENDERER:-pixman}"
+            export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+            break
+        fi
+    done
+fi
+
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_TYPE=wayland
+exec sway "$@"

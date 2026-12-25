@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sway (swaydebian)
+Comment=Sway com ajustes de estabilidade para a placa de video
+Exec=/usr/local/bin/swaydebian-session
+Type=Application
+DesktopNames=sway

@@ -19,10 +19,13 @@ chmod +x install.sh
 
 A instalacao fornece compositor, terminal Foot, menu Wofi, Waybar, navegador
 Firefox ESR, gerenciador PCManFM, PipeWire, applet de rede, bloqueio de tela,
-notificacoes, capturas de tela e fontes comuns. Ela **nao troca seu gerenciador
-de login**, nao escolhe placa de video e nao reinicia. Use a opcao **Sway**
-do gerenciador de login ou abra um TTY e execute `sway` (em uma sessao
-de usuario com systemd/logind).
+notificacoes, capturas de tela, fontes comuns e a tela de login **LightDM**,
+habilitada para o proximo boot. Se ja houver outro gerenciador de login (GDM,
+SDDM...), ele e mantido. Nada e reiniciado automaticamente. Na tela de login,
+use a sessao **Sway (swaydebian)**; em um TTY, execute `swaydebian-session`.
+
+Para nao instalar a tela de login, use `./install.sh --no-login`. Para instalar
+somente ela, use `./scripts/setup-login.sh`.
 
 Se os pacotes ja estiverem instalados ou se quiser apenas atualizar os dotfiles:
 
@@ -40,6 +43,9 @@ sempre e preservado. **Nunca execute os scripts com `sudo ./install.sh`.**
 ```text
 install.sh                     Instalacao basica e backup
 debian_coisas.sh              Alias de compatibilidade
+scripts/setup-login.sh        LightDM e sessao Sway (chamado pelo install.sh)
+scripts/diagnostico.sh        Pistas de travamentos nos logs (somente leitura)
+session/                      Sessao, tela de login e ajustes do nouveau
 scripts/install-dev.sh        Ferramentas para programar e VS Code (opcional)
 scripts/post-install.sh       Git e login no GitHub (depois da instalacao)
 sway/config                   Configuracao principal: inclui os modulos
@@ -125,6 +131,18 @@ Rode quando tiver acesso ao GitHub. Pede nome/e-mail do Git (se ainda nao
 configurados) e faz `gh auth login`: sem navegador na maquina, escolha colar
 um token (crie em github.com/settings/tokens) ou o login por codigo, abrindo a
 URL em outro aparelho.
+
+## Travamentos com placas NVIDIA (nouveau)
+
+O driver livre `nouveau` pode congelar o computador inteiro quando usa
+aceleracao 3D, principalmente em placas antigas. Quando ele e detectado, a
+sessao `swaydebian` desenha pela CPU (`WLR_RENDERER=pixman` e
+`LIBGL_ALWAYS_SOFTWARE=1`), e a tela de login tambem dispensa a aceleracao.
+Outras placas nao sao afetadas. O custo e mais uso de CPU em videos e jogos.
+
+- Reativar a aceleracao: `export SWAYDEBIAN_ACCEL=1` em `~/.profile`.
+- Se ainda travar: `./scripts/diagnostico.sh` logo depois de reiniciar.
+- Voltar ao login por TTY: `sudo systemctl disable lightdm`.
 
 ## Verificacao e diagnostico
 

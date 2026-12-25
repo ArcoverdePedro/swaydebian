@@ -5,13 +5,15 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_HOME="$HOME/.config"
 ONLY_CONFIG=0
+SETUP_LOGIN=1
 
 usage() {
     cat <<'HELP'
-Uso: ./install.sh [--config-only] [--help]
+Uso: ./install.sh [--config-only] [--no-login] [--help]
 
   (padrao)       Instala pacotes do Debian e configuracoes do Sway
-  --config-only  Aplica somente os arquivos de configuracao
+  --config-only  Aplica somente os arquivos de configuracao do usuario
+  --no-login     Nao instala a tela de login (LightDM)
   --help         Mostra esta ajuda
 
 Execute como usuario comum (com sudo), nunca como root.
@@ -21,6 +23,7 @@ HELP
 for arg in "$@"; do
     case "$arg" in
         --config-only) ONLY_CONFIG=1 ;;
+        --no-login) SETUP_LOGIN=0 ;;
         -h|--help) usage; exit 0 ;;
         *) printf 'Opcao desconhecida: %s\n' "$arg" >&2; usage >&2; exit 2 ;;
     esac
@@ -97,10 +100,18 @@ if command -v sway >/dev/null 2>&1; then
     rmdir "$runtime_dir" 2>/dev/null || true
 fi
 
+if (( ONLY_CONFIG == 0 && SETUP_LOGIN == 1 )); then
+    "$ROOT/scripts/setup-login.sh"
+fi
+
 echo
 echo "Configuracao instalada em $CONFIG_HOME"
 if [[ -d "$backup_dir" ]]; then
     echo "Backup anterior em $backup_dir"
 fi
-echo "Entre na sessao Sway pelo gerenciador de login ou, em um TTY: sway"
+if (( ONLY_CONFIG == 0 && SETUP_LOGIN == 1 )); then
+    echo "Reinicie para entrar pela tela de login (sessao 'Sway (swaydebian)')."
+else
+    echo "Entre na sessao Sway pelo gerenciador de login ou, em um TTY: sway"
+fi
 echo "Nao houve reinicializacao automatica nem alteracao de drivers."
