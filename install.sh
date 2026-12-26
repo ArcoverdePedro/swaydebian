@@ -131,7 +131,10 @@ done
 
 # local.conf e exclusivo de cada computador e sobrevive as atualizacoes.
 if [[ -f "$backup_dir/sway/local.conf" ]]; then
-    cp -- "$backup_dir/sway/local.conf" "$CONFIG_HOME/sway/local.conf"
+    # Atalho identico a um dos modulos e descartado: repetido, o Sway abre um aviso de erro.
+    awk 'FILENAME != ARGV[ARGC-1] { if (/^bind(sym|code) /) seen[$0]; next } !($0 in seen)' \
+        "$CONFIG_HOME"/sway/config.d/*.conf "$backup_dir/sway/local.conf" \
+        > "$CONFIG_HOME/sway/local.conf"
 else
     cp -- "$ROOT/sway/local.conf.example" "$CONFIG_HOME/sway/local.conf"
 fi

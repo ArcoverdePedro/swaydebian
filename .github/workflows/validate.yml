@@ -52,7 +52,10 @@ jobs:
           touch /etc/apt/sources.list.d/vscode.sources
           export DEBIAN_FRONTEND=noninteractive
           su teste -c 'cd ~/swaydebian && ./install.sh </dev/null'
+          # Um atalho repetido no local.conf deve sumir; um ajuste proprio deve ficar.
+          su teste -c 'cd ~/.config/sway && grep -h ^bindcode config.d/30-atalhos.conf >> local.conf && echo "bindsym Mod4+F12 exec foot" >> local.conf'
           su teste -c 'cd ~/swaydebian && ./install.sh </dev/null'
+          su teste -c 'cd ~/.config/sway && ! grep ^bindcode local.conf && grep "^bindsym Mod4+F12 exec foot" local.conf'
       - name: Conferir resultado
         run: |
           su - teste -c '
