@@ -1,0 +1,44 @@
+# swaydebian: aparencia da tela de login, com as cores de swaylock/config.
+# Instalado em /etc/greetd/swaydebian por scripts/setup-login.sh.
+#
+# Cada cor e o valor hexadecimal dividido por 255 (ex.: 4a = 74; 74/255 = 0.29).
+# Mantenha opacity = 1.0: o wlgreet mistura mal cores translucidas.
+
+command = "/usr/local/bin/swaydebian-session"
+outputMode = "all"
+scale = 1
+
+# 0e1727: o inside-color do swaylock (0c1422cc) ja misturado ao fundo 16253a
+[background]
+red = 0.055
+green = 0.0905
+blue = 0.153
+opacity = 1.0
+
+# f5a142 (laranja): a palavra "Login"
+[headline]
+red = 0.961
+green = 0.6315
+blue = 0.259
+opacity = 1.0
+
+# ffffff: perguntas e texto digitado
+[prompt]
+red = 1.0
+green = 1.0
+blue = 1.0
+opacity = 1.0
+
+# e04545: avisos, na cor da senha errada do swaylock
+[promptErr]
+red = 0.8785
+green = 0.271
+blue = 0.271
+opacity = 1.0
+
+# 4a90d9 (azul): contorno
+[border]
+red = 0.2905
+green = 0.565
+blue = 0.8515
+opacity = 1.0

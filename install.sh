@@ -14,7 +14,7 @@ Uso: ./install.sh [--config-only] [--no-login] [--no-gpu] [--help]
 
   (padrao)       Instala tudo: desktop, programas, VS Code e Claude Code
   --config-only  Aplica somente os arquivos de configuracao do usuario
-  --no-login     Nao instala a tela de login (LightDM)
+  --no-login     Nao instala a tela de login (greetd)
   --no-gpu       Nao ajusta placas NVIDIA antigas (nouveau)
   --help         Mostra esta ajuda
 
@@ -189,7 +189,7 @@ if [[ -d "$backup_dir" ]]; then
     echo "Backup anterior em $backup_dir"
 fi
 if (( ONLY_CONFIG == 0 && SETUP_LOGIN == 1 )); then
-    echo "Reinicie para entrar pela tela de login (sessao 'Sway (swaydebian)')."
+    echo "Reinicie para entrar pela tela de login."
 else
     echo "Entre na sessao Sway pelo gerenciador de login ou, em um TTY: sway"
 fi
