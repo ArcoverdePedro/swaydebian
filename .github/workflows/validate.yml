@@ -63,6 +63,7 @@ jobs:
             dpkg -s code cups blueman ristretto atril mpv xarchiver >/dev/null
             ~/.local/bin/claude --version
             grep LANG=en_US.UTF-8 /etc/default/locale
+            gsettings range org.gnome.desktop.interface color-scheme | grep prefer-dark
             id -nG | grep -w lpadmin
             test "$(xdg-user-dir PICTURES)" = "$HOME/Pictures"
             test "$(apt-config shell v APT::Periodic::Unattended-Upgrade)" = "v='"'1'"'"

@@ -84,6 +84,7 @@ if (( ONLY_CONFIG == 0 )); then
     packages=(
         sway swaybg swayidle swaylock waybar wofi foot xwayland
         xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
+        libglib2.0-bin # gsettings: modo escuro
         pipewire-audio wireplumber pavucontrol
         network-manager network-manager-gnome
         pcmanfm firefox-esr xdg-utils xdg-user-dirs
